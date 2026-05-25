@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Czechoslovakia Bank — Full Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;--s1:#111318;--s2:#181b23;--s3:#1f2330;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --text:#dde1eb;--muted:#6b7280;--hint:#4b5563;
+  --blue:#4f8ef7;--green:#2dd4a0;--orange:#f7924f;
+  --purple:#a78bfa;--gold:#f0b429;--red:#f75a5a;--pink:#f472b6;
+  --blue-dim:rgba(79,142,247,0.12);--green-dim:rgba(45,212,160,0.12);
+  --orange-dim:rgba(247,146,79,0.12);--red-dim:rgba(247,90,90,0.12);
+  --gold-dim:rgba(240,180,41,0.12);--purple-dim:rgba(167,139,250,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:210px;min-height:100vh;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.logo-wrap{padding:20px 16px;border-bottom:1px solid var(--border);}
+.logo-chip{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:10px;letter-spacing:.1em;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;}
+.logo-name{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;line-height:1.3;}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.nav{flex:1;padding:12px 8px;overflow-y:auto;}
+.nav-section{font-size:10px;color:var(--hint);letter-spacing:.1em;text-transform:uppercase;padding:0 8px;margin:14px 0 4px;}
+.nav-btn{width:100%;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--muted);background:none;border:none;text-align:left;transition:all .15s;}
+.nav-btn:hover{background:var(--s2);color:var(--text);}
+.nav-btn.active{background:var(--blue-dim);color:var(--blue);}
+.nav-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.nav-badge{margin-left:auto;font-size:9px;background:var(--s3);color:var(--muted);padding:2px 5px;border-radius:8px;}
+.sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--hint);}
+
+/* MAIN */
+.main{margin-left:210px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{height:52px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-right:auto;}
+.chip{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500;}
+.chip-b{background:var(--blue-dim);color:var(--blue);}
+.chip-g{background:var(--green-dim);color:var(--green);}
+.chip-o{background:var(--orange-dim);color:var(--orange);}
+.chip-r{background:var(--red-dim);color:var(--red);}
+.chip-gold{background:var(--gold-dim);color:var(--gold);}
+
+/* PAGE */
+.page{display:none;padding:24px;animation:fadeIn .2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.page-head{margin-bottom:20px;}
+.page-head h1{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;margin-bottom:3px;}
+.page-head p{font-size:12px;color:var(--muted);}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px;}
+.kpi{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.kpi-l{font-size:11px;color:var(--muted);margin-bottom:5px;}
+.kpi-v{font-family:'Syne',sans-serif;font-size:21px;font-weight:700;}
+.kpi-s{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;margin-bottom:3px;}
+.card-sub{font-size:11px;color:var(--muted);margin-bottom:14px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:16px;}
+.fw{margin-bottom:16px;}
+.ch{position:relative;width:100%;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{text-align:left;color:var(--muted);font-weight:500;padding:7px 10px;border-bottom:1px solid var(--border);font-size:10px;letter-spacing:.05em;text-transform:uppercase;}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--s2);}
+.pill{display:inline-block;font-size:10px;padding:2px 7px;border-radius:8px;font-weight:500;}
+
+/* PROGRESS */
+.pr{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.pr-l{font-size:12px;color:var(--text);width:160px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pr-bg{flex:1;background:var(--s3);border-radius:3px;height:5px;}
+.pr-fill{height:5px;border-radius:3px;}
+.pr-v{font-size:11px;color:var(--muted);width:55px;text-align:right;flex-shrink:0;}
+
+/* INSIGHT */
+.insight{background:var(--blue-dim);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:12px;color:var(--muted);line-height:1.6;}
+.insight b{color:var(--blue);}
+
+/* LEGEND */
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;}
+.leg-i{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.leg-d{width:8px;height:8px;border-radius:2px;}
+
+/* DONUT CENTER */
+.dw{position:relative;}
+.dc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;}
+.dc-v{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.dc-l{font-size:10px;color:var(--muted);}
+
+/* OPPORTUNITY CARDS */
+.opp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.opp-card{background:var(--s2);border-radius:8px;padding:14px;border-left:3px solid;}
+.opp-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;margin-bottom:5px;}
+.opp-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-chip">CZ BANK</div>
+    <div class="logo-name">Financial Analysis</div>
+    <div class="logo-sub">2016 – 2022 · Power BI Report</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-btn active" onclick="go('p0',this)"><span class="nav-dot" style="background:var(--blue)"></span>Executive Summary<span class="nav-badge">KPI</span></button>
+    <div class="nav-section">8 Analysis Questions</div>
+    <button class="nav-btn" onclick="go('p1',this)"><span class="nav-dot" style="background:var(--green)"></span>Demographics<span class="nav-badge">Q1</span></button>
+    <button class="nav-btn" onclick="go('p2',this)"><span class="nav-dot" style="background:var(--orange)"></span>Bank Performance<span class="nav-badge">Q2</span></button>
+    <button class="nav-btn" onclick="go('p3',this)"><span class="nav-dot" style="background:var(--purple)"></span>Account Types<span class="nav-badge">Q3</span></button>
+    <button class="nav-btn" onclick="go('p4',this)"><span class="nav-dot" style="background:var(--gold)"></span>Card Analysis<span class="nav-badge">Q4</span></button>
+    <button class="nav-btn" onclick="go('p5',this)"><span class="nav-dot" style="background:var(--red)"></span>Expenses<span class="nav-badge">Q5</span></button>
+    <button class="nav-btn" onclick="go('p6',this)"><span class="nav-dot" style="background:var(--blue)"></span>Loan Portfolio<span class="nav-badge">Q6</span></button>
+    <button class="nav-btn" onclick="go('p7',this)"><span class="nav-dot" style="background:var(--green)"></span>Customer Service<span class="nav-badge">Q7</span></button>
+    <button class="nav-btn" onclick="go('p8',this)"><span class="nav-dot" style="background:var(--gold)"></span>Opportunities<span class="nav-badge">Q8</span></button>
+  </nav>
+  <div class="sidebar-footer">Data: Czech Financial Dataset<br>Source: data.world</div>
+</div>
+
+<div class="main">
+<div class="topbar">
+  <div class="topbar-title" id="ttitle">Executive Summary</div>
+  <span class="chip chip-b">5,369 Clients</span>
+  <span class="chip chip-g">CZK 6.23B</span>
+  <span class="chip chip-o">682 Loans</span>
+  <span class="chip chip-r">11.1% Default</span>
+  <span class="chip chip-gold">892 Cards</span>
+</div>
+
+<!-- P0: EXECUTIVE SUMMARY -->
+<div class="page active" id="p0">
+  <div class="page-head"><h1>Executive Summary</h1><p>Complete financial overview — Czechoslovakia Bank 2016–2022</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Total Clients</div><div class="kpi-v" style="color:var(--blue)">5,369</div><div class="kpi-s">50.1% Male · 49.9% Female</div></div>
+    <div class="kpi"><div class="kpi-l">Total Accounts</div><div class="kpi-v" style="color:var(--green)">4,500</div><div class="kpi-s">Savings · NRI · Salary</div></div>
+    <div class="kpi"><div class="kpi-l">Total Transactions</div><div class="kpi-v" style="color:var(--orange)">1.05M</div><div class="kpi-s">2017–2022</div></div>
+    <div class="kpi"><div class="kpi-l">Transaction Volume</div><div class="kpi-v" style="color:var(--purple)">CZK 6.23B</div><div class="kpi-s">USD 291.2M · INR 23.9B</div></div>
+    <div class="kpi"><div class="kpi-l">Total Loans</div><div class="kpi-v" style="color:var(--gold)">682</div><div class="kpi-s">CZK 103.3M portfolio</div></div>
+    <div class="kpi"><div class="kpi-l">Default Rate</div><div class="kpi-v" style="color:var(--red)">11.1%</div><div class="kpi-s">76 defaulted loans</div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="card-title">Yearly Transaction Volume (CZK Million)</div>
+      <div class="card-sub">Credits vs Withdrawals 2017–2022</div>
+      <div class="leg"><div class="leg-i"><div class="leg-d" style="background:var(--blue)"></div>Credits</div><div class="leg-i"><div class="leg-d" style="background:var(--red)"></div>Withdrawals</div></div>
+      <div class="ch" style="height:240px"><canvas id="c_exec_bar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Key Health Metrics</div>
+      <div class="card-sub">Model performance indicators</div>
+      <br>
+      <div class="pr"><div class="pr-l">Card Penetration</div><div class="pr-bg"><div class="pr-fill" style="width:19.8%;background:var(--gold)"></div></div><div class="pr-v">19.8%</div></div>
+      <div class="pr"><div class="pr-l">Loan Penetration</div><div class="pr-bg"><div class="pr-fill" style="width:15.2%;background:var(--blue)"></div></div><div class="pr-v">15.2%</div></div>
+      <div class="pr"><div class="pr-l">Default Rate</div><div class="pr-bg"><div class="pr-fill" style="width:11.1%;background:var(--red)"></div></div><div class="pr-v">11.1%</div></div>
+      <div class="pr"><div class="pr-l">Credit Ratio</div><div class="pr-bg"><div class="pr-fill" style="width:38.2%;background:var(--green)"></div></div><div class="pr-v">38.2%</div></div>
+      <div class="pr"><div class="pr-l">Monthly Statements</div><div class="pr-bg"><div class="pr-fill" style="width:92.6%;background:var(--orange)"></div></div><div class="pr-v">92.6%</div></div>
+      <div class="pr"><div class="pr-l">High Risk Loans</div><div class="pr-bg"><div class="pr-fill" style="width:6.6%;background:var(--red)"></div></div><div class="pr-v">6.6%</div></div>
+      <div class="insight"><b>Key gap:</b> 80.2% accounts have no card · 84.8% have no loan — biggest untapped revenue opportunity.</div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="card-title">Transaction Mix</div><div class="card-sub">By operation type</div>
+      <div class="ch dw" style="height:180px"><canvas id="c_exec_mix"></canvas><div class="dc"><div class="dc-v">1.05M</div><div class="dc-l">Transactions</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Loan Status</div><div class="card-sub">682 total loans</div>
+      <div class="ch dw" style="height:180px"><canvas id="c_exec_loan"></canvas><div class="dc"><div class="dc-v">11.1%</div><div class="dc-l">Default Rate</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Clients by Region</div><div class="card-sub">Top 5 regions</div>
+      <div class="ch" style="height:180px"><canvas id="c_exec_reg"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- P1: DEMOGRAPHICS -->
+<div class="page" id="p1">
+  <div class="page-head"><h1>Client Demographics</h1><p>Q1 — Geographic & demographic profile across 77 districts</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Total Clients</div><div class="kpi-v" style="color:var(--green)">5,369</div></div>
+    <div class="kpi"><div class="kpi-l">Female</div><div class="kpi-v" style="color:var(--pink)">2,681</div><div class="kpi-s">49.93%</div></div>
+    <div class="kpi"><div class="kpi-l">Male</div><div class="kpi-v" style="color:var(--blue)">2,688</div><div class="kpi-s">50.07%</div></div>
+    <div class="kpi"><div class="kpi-l">Districts</div><div class="kpi-v" style="color:var(--orange)">77</div></div>
+    <div class="kpi"><div class="kpi-l">Top District</div><div class="kpi-v" style="color:var(--gold)">Prague</div><div class="kpi-s">671 clients</div></div>
+    <div class="kpi"><div class="kpi-l">Highest Salary</div><div class="kpi-v" style="color:var(--green)">12,541</div><div class="kpi-s">CZK — Prague</div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="card-title">Clients by Region</div><div class="card-sub">8 regions · North Moravia leads with 942</div>
+      <div class="leg"><div class="leg-i"><div class="leg-d" style="background:var(--green)"></div>Client Count</div><div class="leg-i"><div class="leg-d" style="background:var(--gold);opacity:.5;border:1px dashed var(--gold)"></div>Avg Salary</div></div>
+      <div class="ch" style="height:260px"><canvas id="c_demo_reg"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Age Group Distribution</div><div class="card-sub">65+ is the largest segment</div>
+      <div class="ch dw" style="height:200px"><canvas id="c_demo_age"></canvas><div class="dc"><div class="dc-v">5,369</div><div class="dc-l">Clients</div></div></div>
+      <div class="insight"><b>Finding:</b> 65+ segment (1,053) is largest. Under 25 (503) is smallest — opportunity for youth banking products.</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Gender Split</div><div class="card-sub">Near-perfectly equal distribution</div>
+      <div class="ch dw" style="height:200px"><canvas id="c_demo_gen"></canvas><div class="dc"><div class="dc-v">50/50</div><div class="dc-l">Gender</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top 10 Districts</div><div class="card-sub">By client count with avg salary</div>
+      <table class="tbl">
+        <thead><tr><th>#</th><th>District</th><th>Region</th><th>Clients</th><th>Avg Salary</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Hl.m. Praha</td><td>Prague</td><td><b style="color:var(--gold)">671</b></td><td style="color:var(--green)">12,541</td></tr>
+          <tr><td>2</td><td>Karvina</td><td>N. Moravia</td><td>177</td><td>10,177</td></tr>
+          <tr><td>3</td><td>Ostrava</td><td>N. Moravia</td><td>164</td><td>10,673</td></tr>
+          <tr><td>4</td><td>Brno-město</td><td>S. Moravia</td><td>152</td><td>9,897</td></tr>
+          <tr><td>5</td><td>Zlin</td><td>S. Moravia</td><td>111</td><td>9,624</td></tr>
+          <tr><td>6</td><td>Olomouc</td><td>N. Moravia</td><td>108</td><td>8,994</td></tr>
+          <tr><td>7</td><td>Frydek-Mistek</td><td>N. Moravia</td><td>97</td><td>9,893</td></tr>
+          <tr><td>8</td><td>Kolin</td><td>C. Bohemia</td><td>76</td><td>9,307</td></tr>
+          <tr><td>9</td><td>Nachod</td><td>E. Bohemia</td><td>72</td><td>8,369</td></tr>
+          <tr><td>10</td><td>Liberec</td><td>N. Bohemia</td><td>69</td><td>9,198</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- P2: BANK PERFORMANCE -->
+<div class="page" id="p2">
+  <div class="page-head"><h1>Bank Performance</h1><p>Q2 — Year-wise & month-wise financial performance 2017–2022</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Total Volume</div><div class="kpi-v" style="color:var(--orange)">CZK 6.23B</div></div>
+    <div class="kpi"><div class="kpi-l">Peak Year</div><div class="kpi-v" style="color:var(--blue)">2017</div><div class="kpi-s">CZK 1.87B</div></div>
+    <div class="kpi"><div class="kpi-l">Best Month</div><div class="kpi-v" style="color:var(--green)">June</div><div class="kpi-s">Every year</div></div>
+    <div class="kpi"><div class="kpi-l">Avg Balance</div><div class="kpi-v" style="color:var(--purple)">37,891</div><div class="kpi-s">CZK</div></div>
+    <div class="kpi"><div class="kpi-l">YoY Decline</div><div class="kpi-v" style="color:var(--red)">-9.6%</div><div class="kpi-s">2017→2018</div></div>
+  </div>
+  <div class="card fw">
+    <div class="card-title">Monthly Transaction Volume — All Years (CZK Million)</div>
+    <div class="card-sub">Real data · Jan–Dec · Each line = one year</div>
+    <div class="leg">
+      <div class="leg-i"><div class="leg-d" style="background:var(--blue)"></div>2017</div>
+      <div class="leg-i"><div class="leg-d" style="background:var(--green)"></div>2018</div>
+      <div class="leg-i"><div class="leg-d" style="background:var(--orange)"></div>2019</div>
+      <div class="leg-i"><div class="leg-d" style="background:var(--purple)"></div>2020</div>
+      <div class="leg-i"><div class="leg-d" style="background:var(--gold)"></div>2021</div>
+      <div class="leg-i"><div class="leg-d" style="background:var(--red)"></div>2022</div>
+    </div>
+    <div class="ch" style="height:300px"><canvas id="c_perf_monthly"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Yearly Total Volume (CZK Million)</div><div class="card-sub">Declining 2017→2022</div>
+      <div class="ch" style="height:220px"><canvas id="c_perf_yearly"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Year-wise Summary</div><div class="card-sub">Full breakdown</div>
+      <table class="tbl">
+        <thead><tr><th>Year</th><th>Transactions</th><th>Volume (CZK M)</th><th>Avg Balance</th></tr></thead>
+        <tbody>
+          <tr><td>2017</td><td>314,532</td><td style="color:var(--blue)">1,868</td><td>40,691</td></tr>
+          <tr><td>2018</td><td>284,409</td><td style="color:var(--green)">1,688</td><td>38,851</td></tr>
+          <tr><td>2019</td><td>196,779</td><td style="color:var(--orange)">1,164</td><td>37,267</td></tr>
+          <tr><td>2020</td><td>133,022</td><td style="color:var(--purple)">768</td><td>36,399</td></tr>
+          <tr><td>2021</td><td>91,628</td><td style="color:var(--gold)">539</td><td>35,782</td></tr>
+          <tr><td>2022</td><td>28,205</td><td style="color:var(--red)">204</td><td>36,266</td></tr>
+        </tbody>
+      </table>
+      <div class="insight"><b>Pattern:</b> June peaks every year. Volume dropped 89% from 2017 to 2022. Avg balance declining year-over-year.</div>
+    </div>
+  </div>
+</div>
+
+<!-- P3: ACCOUNT TYPES -->
+<div class="page" id="p3">
+  <div class="page-head"><h1>Account Types Analysis</h1><p>Q3 — Usage patterns & profitability across account categories</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Total Accounts</div><div class="kpi-v" style="color:var(--purple)">4,500</div></div>
+    <div class="kpi"><div class="kpi-l">Savings</div><div class="kpi-v" style="color:var(--blue)">1,533</div><div class="kpi-s">34.1%</div></div>
+    <div class="kpi"><div class="kpi-l">NRI</div><div class="kpi-v" style="color:var(--green)">1,522</div><div class="kpi-s">33.8%</div></div>
+    <div class="kpi"><div class="kpi-l">Salary</div><div class="kpi-v" style="color:var(--orange)">1,445</div><div class="kpi-s">32.1%</div></div>
+    <div class="kpi"><div class="kpi-l">Most Active</div><div class="kpi-v" style="color:var(--gold)">Salary</div><div class="kpi-s">725 avg txns</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Account Type Distribution</div><div class="card-sub">Near-equal split — all ~33%</div>
+      <div class="ch dw" style="height:260px"><canvas id="c_acc_donut"></canvas><div class="dc"><div class="dc-v">4,500</div><div class="dc-l">Accounts</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Avg Transactions per Account Type</div><div class="card-sub">Salary accounts are most active</div>
+      <div class="ch" style="height:260px"><canvas id="c_acc_txn"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Statement Frequency</div><div class="card-sub">How clients receive statements</div>
+      <div class="ch" style="height:200px"><canvas id="c_acc_freq"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Account Type Metrics</div><div class="card-sub">Share breakdown</div><br>
+      <div class="pr"><div class="pr-l">Savings accounts</div><div class="pr-bg"><div class="pr-fill" style="width:34.1%;background:var(--blue)"></div></div><div class="pr-v">34.1%</div></div>
+      <div class="pr"><div class="pr-l">NRI accounts</div><div class="pr-bg"><div class="pr-fill" style="width:33.8%;background:var(--green)"></div></div><div class="pr-v">33.8%</div></div>
+      <div class="pr"><div class="pr-l">Salary accounts</div><div class="pr-bg"><div class="pr-fill" style="width:32.1%;background:var(--orange)"></div></div><div class="pr-v">32.1%</div></div>
+      <div class="pr"><div class="pr-l">Monthly issuance</div><div class="pr-bg"><div class="pr-fill" style="width:92.6%;background:var(--purple)"></div></div><div class="pr-v">92.6%</div></div>
+      <div class="pr"><div class="pr-l">Weekly issuance</div><div class="pr-bg"><div class="pr-fill" style="width:5.3%;background:var(--gold)"></div></div><div class="pr-v">5.3%</div></div>
+      <div class="insight"><b>Key finding:</b> Salary accounts generate 6% more transactions. 92.6% on monthly statements — digital switch saves major costs.</div>
+    </div>
+  </div>
+</div>
+
+<!-- P4: CARDS -->
+<div class="page" id="p4">
+  <div class="page-head"><h1>Card Analysis</h1><p>Q4 — Card types, usage & penetration across regions</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Total Cards</div><div class="kpi-v" style="color:var(--gold)">892</div></div>
+    <div class="kpi"><div class="kpi-l">Gold Cards</div><div class="kpi-v" style="color:var(--gold)">659</div><div class="kpi-s">73.9%</div></div>
+    <div class="kpi"><div class="kpi-l">Silver Cards</div><div class="kpi-v" style="color:var(--muted)">145</div><div class="kpi-s">16.3%</div></div>
+    <div class="kpi"><div class="kpi-l">Diamond Cards</div><div class="kpi-v" style="color:var(--blue)">88</div><div class="kpi-s">9.9%</div></div>
+    <div class="kpi"><div class="kpi-l">Penetration</div><div class="kpi-v" style="color:var(--red)">19.8%</div><div class="kpi-s">892 of 4,500</div></div>
+    <div class="kpi"><div class="kpi-l">No Card</div><div class="kpi-v" style="color:var(--orange)">3,608</div><div class="kpi-s">Accounts</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Card Type Distribution</div><div class="card-sub">Gold dominates at 73.9%</div>
+      <div class="ch dw" style="height:260px"><canvas id="c_card_donut"></canvas><div class="dc"><div class="dc-v">892</div><div class="dc-l">Total Cards</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Card Penetration by Region</div><div class="card-sub">% of clients holding cards</div>
+      <div class="ch" style="height:260px"><canvas id="c_card_reg"></canvas></div>
+    </div>
+  </div>
+  <div class="card fw">
+    <div class="card-title">Cards Issued vs Accounts Without Cards</div><div class="card-sub">80.2% gap — massive upsell opportunity</div>
+    <div class="ch" style="height:180px"><canvas id="c_card_gap"></canvas></div>
+    <div class="insight"><b>Opportunity:</b> 3,608 accounts (80.2%) have no card. Even 30% conversion = 1,082 new cards. Model N. Bohemia's 20.1% penetration across all regions.</div>
+  </div>
+</div>
+
+<!-- P5: EXPENSES -->
+<div class="page" id="p5">
+  <div class="page-head"><h1>Major Expenses</h1><p>Q5 — Withdrawal patterns, expense categories & cost reduction opportunities</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Total Withdrawals</div><div class="kpi-v" style="color:var(--red)">648,366</div></div>
+    <div class="kpi"><div class="kpi-l">Withdrawal Volume</div><div class="kpi-v" style="color:var(--orange)">CZK 3.03B</div></div>
+    <div class="kpi"><div class="kpi-l">Top Category</div><div class="kpi-v" style="color:var(--purple)">Household</div><div class="kpi-s">CZK 498M</div></div>
+    <div class="kpi"><div class="kpi-l">Unclassified</div><div class="kpi-v" style="color:var(--red)">80.3%</div><div class="kpi-s">CZK 2.43B</div></div>
+    <div class="kpi"><div class="kpi-l">Net Cash Flow</div><div class="kpi-v" style="color:var(--green)">+CZK 202M</div><div class="kpi-s">Credits > Withdrawals</div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="card-title">Withdrawal by Purpose (CZK Million)</div><div class="card-sub">Identified expense categories only</div>
+      <div class="ch" style="height:280px"><canvas id="c_exp_bar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Classified vs Unclassified</div><div class="card-sub">Data quality gap</div>
+      <div class="ch dw" style="height:200px"><canvas id="c_exp_pie"></canvas><div class="dc"><div class="dc-v">80.3%</div><div class="dc-l">Unclassified</div></div></div>
+      <div class="insight"><b>Action needed:</b> 80.3% of withdrawals untagged. ML-based tagging could unlock full spending insights.</div>
+    </div>
+  </div>
+  <div class="card fw">
+    <div class="card-title">Transaction Operations Breakdown (CZK Million)</div><div class="card-sub">How money flows in and out</div>
+    <div class="ch" style="height:200px"><canvas id="c_exp_ops"></canvas></div>
+  </div>
+</div>
+
+<!-- P6: LOANS -->
+<div class="page" id="p6">
+  <div class="page-head"><h1>Loan Portfolio</h1><p>Q6 — Loan issuance, risk analysis & portfolio performance</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Total Loans</div><div class="kpi-v" style="color:var(--blue)">682</div></div>
+    <div class="kpi"><div class="kpi-l">Portfolio Value</div><div class="kpi-v" style="color:var(--green)">CZK 103.3M</div></div>
+    <div class="kpi"><div class="kpi-l">Avg Loan Size</div><div class="kpi-v" style="color:var(--orange)">151K</div><div class="kpi-s">CZK</div></div>
+    <div class="kpi"><div class="kpi-l">Default Rate</div><div class="kpi-v" style="color:var(--red)">11.1%</div><div class="kpi-s">76 loans</div></div>
+    <div class="kpi"><div class="kpi-l">Watch Loans</div><div class="kpi-v" style="color:var(--gold)">134</div><div class="kpi-s">CZK 41.3M at risk</div></div>
+    <div class="kpi"><div class="kpi-l">Worst Year</div><div class="kpi-v" style="color:var(--orange)">2020</div><div class="kpi-s">26 defaults</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Loan Status Distribution</div><div class="card-sub">682 total loans</div>
+      <div class="ch dw" style="height:240px"><canvas id="c_loan_donut"></canvas><div class="dc"><div class="dc-v">11.1%</div><div class="dc-l">Default Rate</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Loans Issued per Year with Defaults</div><div class="card-sub">2020 peak — 26 defaults</div>
+      <div class="ch" style="height:240px"><canvas id="c_loan_year"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Risk Category Breakdown</div><div class="card-sub">By count and total amount</div>
+      <div class="ch" style="height:200px"><canvas id="c_loan_risk"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Loan Status Details</div><div class="card-sub">Avg values by status</div>
+      <table class="tbl">
+        <thead><tr><th>Status</th><th>Count</th><th>Avg Amount</th><th>Avg Dur.</th><th>Risk</th></tr></thead>
+        <tbody>
+          <tr><td>Running OK</td><td>403</td><td>171,410</td><td>43.4m</td><td><span class="pill" style="background:var(--blue-dim);color:var(--blue)">Low</span></td></tr>
+          <tr><td>Finished</td><td>203</td><td>91,641</td><td>22.2m</td><td><span class="pill" style="background:var(--green-dim);color:var(--green)">None</span></td></tr>
+          <tr><td>In Debt</td><td>45</td><td style="color:var(--red)">249,285</td><td>46.1m</td><td><span class="pill" style="background:var(--red-dim);color:var(--red)">High</span></td></tr>
+          <tr><td>Not Paid</td><td>31</td><td>140,721</td><td>25.5m</td><td><span class="pill" style="background:var(--gold-dim);color:var(--gold)">Medium</span></td></tr>
+        </tbody>
+      </table>
+      <div class="insight"><b>Risk pattern:</b> "In debt" loans average 64% higher value (249K vs 152K). Longer duration = higher default risk.</div>
+    </div>
+  </div>
+</div>
+
+<!-- P7: CUSTOMER SERVICE -->
+<div class="page" id="p7">
+  <div class="page-head"><h1>Customer Service</h1><p>Q7 — Client relationships, access types & service quality</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Owner Accounts</div><div class="kpi-v" style="color:var(--green)">4,500</div><div class="kpi-s">Full access</div></div>
+    <div class="kpi"><div class="kpi-l">User Accounts</div><div class="kpi-v" style="color:var(--blue)">869</div><div class="kpi-s">Limited access</div></div>
+    <div class="kpi"><div class="kpi-l">Total Orders</div><div class="kpi-v" style="color:var(--orange)">6,471</div></div>
+    <div class="kpi"><div class="kpi-l">Order Volume</div><div class="kpi-v" style="color:var(--purple)">CZK 20.6M</div></div>
+    <div class="kpi"><div class="kpi-l">Partner Banks</div><div class="kpi-v" style="color:var(--gold)">13</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Orders by Partner Bank</div><div class="card-sub">Evenly distributed across 13 banks</div>
+      <div class="ch" style="height:300px"><canvas id="c_svc_bank"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Account Access Type</div><div class="card-sub">Owner vs User disposition</div>
+      <div class="ch dw" style="height:200px"><canvas id="c_svc_disp"></canvas><div class="dc"><div class="dc-v">5,369</div><div class="dc-l">Total</div></div></div>
+      <div class="insight"><b>Service gap:</b> 869 USER accounts (16.2%) can't issue permanent orders or apply for loans. Consider a dedicated service tier or upgrade path.</div>
+    </div>
+  </div>
+  <div class="card fw">
+    <div class="card-title">Service Improvement Opportunities</div><div class="card-sub">Data-driven recommendations</div><br>
+    <div class="pr"><div class="pr-l">Digital statements</div><div class="pr-bg"><div class="pr-fill" style="width:92.6%;background:var(--blue)"></div></div><div class="pr-v">92.6% eligible</div></div>
+    <div class="pr"><div class="pr-l">Card upsell</div><div class="pr-bg"><div class="pr-fill" style="width:80.2%;background:var(--gold)"></div></div><div class="pr-v">3,608 accounts</div></div>
+    <div class="pr"><div class="pr-l">Loan cross-sell</div><div class="pr-bg"><div class="pr-fill" style="width:84.8%;background:var(--green)"></div></div><div class="pr-v">3,818 accounts</div></div>
+    <div class="pr"><div class="pr-l">USER → OWNER upgrade</div><div class="pr-bg"><div class="pr-fill" style="width:16.2%;background:var(--purple)"></div></div><div class="pr-v">869 accounts</div></div>
+    <div class="pr"><div class="pr-l">Txn categorisation</div><div class="pr-bg"><div class="pr-fill" style="width:80.3%;background:var(--red)"></div></div><div class="pr-v">80.3% untagged</div></div>
+  </div>
+</div>
+
+<!-- P8: OPPORTUNITIES -->
+<div class="page" id="p8">
+  <div class="page-head"><h1>New Product Opportunities</h1><p>Q8 — Growth areas, untapped markets & strategic recommendations</p></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-l">Card Opportunity</div><div class="kpi-v" style="color:var(--gold)">3,608</div><div class="kpi-s">Accounts without cards</div></div>
+    <div class="kpi"><div class="kpi-l">Loan Opportunity</div><div class="kpi-v" style="color:var(--green)">3,818</div><div class="kpi-s">Accounts without loans</div></div>
+    <div class="kpi"><div class="kpi-l">Digital Migration</div><div class="kpi-v" style="color:var(--blue)">4,167</div><div class="kpi-s">Monthly statement accounts</div></div>
+    <div class="kpi"><div class="kpi-l">Best Target Region</div><div class="kpi-v" style="color:var(--orange)">Prague</div><div class="kpi-s">Highest salary + density</div></div>
+    <div class="kpi"><div class="kpi-l">Youth Segment</div><div class="kpi-v" style="color:var(--purple)">503</div><div class="kpi-s">Under 25 — smallest group</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Product Penetration Gap</div><div class="card-sub">Current vs total potential accounts</div>
+      <div class="ch" style="height:260px"><canvas id="c_opp_gap"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Regional Opportunity Matrix</div><div class="card-sub">Card & loan penetration by region</div>
+      <table class="tbl">
+        <thead><tr><th>Region</th><th>Clients</th><th>Card %</th><th>Loan %</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>N. Moravia</td><td>942</td><td>14.4%</td><td>12.4%</td><td><span class="pill" style="background:var(--red-dim);color:var(--red)">Critical</span></td></tr>
+          <tr><td>S. Moravia</td><td>932</td><td>13.7%</td><td>13.8%</td><td><span class="pill" style="background:var(--red-dim);color:var(--red)">Critical</span></td></tr>
+          <tr><td>Prague</td><td>671</td><td>19.7%</td><td>12.5%</td><td><span class="pill" style="background:var(--gold-dim);color:var(--gold)">High</span></td></tr>
+          <tr><td>C. Bohemia</td><td>669</td><td>17.5%</td><td>13.5%</td><td><span class="pill" style="background:var(--gold-dim);color:var(--gold)">High</span></td></tr>
+          <tr><td>N. Bohemia</td><td>553</td><td style="color:var(--green)">20.1%</td><td>11.0%</td><td><span class="pill" style="background:var(--green-dim);color:var(--green)">Model</span></td></tr>
+          <tr><td>W. Bohemia</td><td>515</td><td>18.4%</td><td>11.1%</td><td><span class="pill" style="background:var(--blue-dim);color:var(--blue)">Medium</span></td></tr>
+          <tr><td>E. Bohemia</td><td>642</td><td>15.4%</td><td>13.1%</td><td><span class="pill" style="background:var(--blue-dim);color:var(--blue)">Medium</span></td></tr>
+          <tr><td>S. Bohemia</td><td>445</td><td>16.6%</td><td>13.5%</td><td><span class="pill" style="background:var(--blue-dim);color:var(--blue)">Medium</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card fw">
+    <div class="card-title">Strategic Recommendations</div><div class="card-sub">4 new products based on full analysis</div>
+    <div class="opp-grid">
+      <div class="opp-card" style="border-color:var(--gold)"><div class="opp-title" style="color:var(--gold)">Card Expansion Program</div><div class="opp-desc">Target 3,608 cardless accounts. Introduce entry-level Bronze card. Focus on N. Moravia (942 clients, only 14.4% penetration). Launch in June — peak month every year.</div></div>
+      <div class="opp-card" style="border-color:var(--green)"><div class="opp-title" style="color:var(--green)">Personal Loan Drive</div><div class="opp-desc">3,818 accounts never took a loan. Pre-approve offers for accounts with avg balance above 40K CZK. Cap duration at 36 months to reduce default risk (46m avg for defaults).</div></div>
+      <div class="opp-card" style="border-color:var(--blue)"><div class="opp-title" style="color:var(--blue)">Digital Statement Migration</div><div class="opp-desc">92.6% still on monthly paper statements. Full digital migration saves printing + mailing costs. Incentivise with fee waivers. Target: 80% digital within 12 months.</div></div>
+      <div class="opp-card" style="border-color:var(--purple)"><div class="opp-title" style="color:var(--purple)">Youth Banking Product</div><div class="opp-desc">Under-25 segment is the smallest (503 clients, 9.4%). Launch a youth account with zero fees, mobile-first experience, and junior cards. Prague has highest entrepreneur density — start there.</div></div>
+    </div>
+    <div class="insight" style="margin-top:14px"><b>Revenue potential:</b> 30% card conversion (1,082 cards) + 20% loan conversion (764 loans at avg 151K CZK) = projected additional CZK 15-20M annual revenue.</div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+const tc='#6b7280',gc='rgba(255,255,255,0.05)';
+const bO={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11}},grid:{color:gc}}}};
+function dn(id,labels,data,colors){new Chart(document.getElementById(id),{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:'#0b0d12'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});}
+
+// EXEC
+new Chart(document.getElementById('c_exec_bar'),{type:'bar',data:{labels:['2017','2018','2019','2020','2021','2022'],datasets:[{label:'Credits',data:[557,498,344,227,159,57],backgroundColor:'#4f8ef7',borderRadius:4},{label:'Withdrawals',data:[1311,1190,820,541,380,147],backgroundColor:'#f75a5a',borderRadius:4}]},options:{...bO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{ticks:{color:tc,font:{size:11},callback:v=>v+'M'},grid:{color:gc}}}}});
+dn('c_exec_mix',['Cash Credit','Cash Withdrawal','Remittance','Electronic','Interest','Card'],[156320,432377,208283,65226,178663,7706],['#4f8ef7','#f75a5a','#a78bfa','#2dd4a0','#f0b429','#f7924f']);
+dn('c_exec_loan',['Running OK','Finished','In Debt','Not Paid'],[403,203,45,31],['#4f8ef7','#2dd4a0','#f75a5a','#f0b429']);
+new Chart(document.getElementById('c_exec_reg'),{type:'bar',data:{labels:['N.Moravia','S.Moravia','Prague','C.Bohemia','E.Bohemia'],datasets:[{data:[942,932,671,669,642],backgroundColor:['#4f8ef7','#2dd4a0','#f7924f','#a78bfa','#f0b429'],borderRadius:4}]},options:{...bO,indexAxis:'y',scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{display:false}}}}});
+
+// DEMO
+new Chart(document.getElementById('c_demo_reg'),{type:'bar',data:{labels:['N.Moravia','S.Moravia','Prague','C.Bohemia','E.Bohemia','N.Bohemia','W.Bohemia','S.Bohemia'],datasets:[{label:'Clients',data:[942,932,671,669,642,553,515,445],backgroundColor:'#2dd4a0',borderRadius:3,yAxisID:'y'},{label:'Salary',data:[9049,8729,12541,9357,8611,9334,9015,8832],type:'line',borderColor:'#f0b429',backgroundColor:'transparent',borderWidth:2,borderDash:[4,3],pointRadius:3,pointBackgroundColor:'#f0b429',yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{display:false}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y1:{position:'right',ticks:{color:tc,font:{size:10},callback:v=>v.toLocaleString()},grid:{display:false}}}}});
+dn('c_demo_age',['25-34','35-44','45-54','55-64','65+','Under 25'],[975,969,973,896,1053,503],['#4f8ef7','#2dd4a0','#f7924f','#a78bfa','#f0b429','#f472b6']);
+dn('c_demo_gen',['Male 50.1%','Female 49.9%'],[2688,2681],['#4f8ef7','#f472b6']);
+
+// PERF — real monthly data
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const realData={
+  2017:[192,129,148,147,150,210,147,151,148,152,149,145],
+  2018:[149,105,121,123,131,181,132,136,140,144,143,183],
+  2019:[94,66,78,79,85,119,91,96,101,106,108,141],
+  2020:[66,45,54,55,60,82,60,62,63,67,67,87],
+  2021:[43,31,37,37,42,60,42,44,46,47,48,62],
+  2022:[1,3,5,7,12,18,18,21,23,28,29,40]
+};
+new Chart(document.getElementById('c_perf_monthly'),{type:'line',data:{labels:months,datasets:[
+  {label:'2017',data:realData[2017],borderColor:'#4f8ef7',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3},
+  {label:'2018',data:realData[2018],borderColor:'#2dd4a0',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3},
+  {label:'2019',data:realData[2019],borderColor:'#f7924f',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3},
+  {label:'2020',data:realData[2020],borderColor:'#a78bfa',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3},
+  {label:'2021',data:realData[2021],borderColor:'#f0b429',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3},
+  {label:'2022',data:realData[2022],borderColor:'#f75a5a',backgroundColor:'transparent',borderWidth:2,pointRadius:2,tension:0.3}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11},callback:v=>v+'M'},grid:{color:gc}}}}});
+new Chart(document.getElementById('c_perf_yearly'),{type:'bar',data:{labels:['2017','2018','2019','2020','2021','2022'],datasets:[{data:[1868,1688,1164,768,539,204],backgroundColor:['#4f8ef7','#2dd4a0','#f7924f','#a78bfa','#f0b429','#f75a5a'],borderRadius:4}]},options:{...bO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{ticks:{color:tc,font:{size:11},callback:v=>v+'M'},grid:{color:gc}}}}});
+
+// ACCOUNTS
+dn('c_acc_donut',['Savings 34.1%','NRI 33.8%','Salary 32.1%'],[1533,1522,1445],['#4f8ef7','#2dd4a0','#f7924f']);
+new Chart(document.getElementById('c_acc_txn'),{type:'bar',data:{labels:['Salary','NRI','Savings'],datasets:[{data:[725.7,688.9,684.0],backgroundColor:['#f7924f','#2dd4a0','#4f8ef7'],borderRadius:4}]},options:{...bO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{min:670,ticks:{color:tc,font:{size:11}},grid:{color:gc}}}}});
+new Chart(document.getElementById('c_acc_freq'),{type:'bar',data:{labels:['Monthly','Weekly','After Txn'],datasets:[{data:[4167,240,93],backgroundColor:['#4f8ef7','#2dd4a0','#f7924f'],borderRadius:4}]},options:{...bO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{ticks:{color:tc,font:{size:11}},grid:{color:gc}}}}});
+
+// CARDS
+dn('c_card_donut',['Gold 73.9%','Silver 16.3%','Diamond 9.9%'],[659,145,88],['#f0b429','#888780','#4f8ef7']);
+new Chart(document.getElementById('c_card_reg'),{type:'bar',data:{labels:['N.Bohemia','Prague','W.Bohemia','C.Bohemia','S.Bohemia','E.Bohemia','N.Moravia','S.Moravia'],datasets:[{data:[20.1,19.7,18.4,17.5,16.6,15.4,14.4,13.7],backgroundColor:'#f0b429',borderRadius:3}]},options:{...bO,indexAxis:'y',scales:{x:{ticks:{color:tc,font:{size:10},callback:v=>v+'%'},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{display:false}}}}});
+new Chart(document.getElementById('c_card_gap'),{type:'bar',data:{labels:['Gold Cards','Silver Cards','Diamond Cards','No Card (Opportunity)'],datasets:[{data:[659,145,88,3608],backgroundColor:['#f0b429','#888780','#4f8ef7','rgba(247,90,90,0.3)'],borderColor:['#f0b429','#888780','#4f8ef7','#f75a5a'],borderWidth:1,borderRadius:4}]},options:{...bO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{ticks:{color:tc,font:{size:11}},grid:{color:gc}}}}});
+
+// EXPENSES
+new Chart(document.getElementById('c_exp_bar'),{type:'bar',data:{labels:['Unspecified','Household','Loan Payment','Insurance','Statement Fee','Sanction'],datasets:[{data:[2434,498,55,24,3,0.04],backgroundColor:['#6b7280','#4f8ef7','#a78bfa','#2dd4a0','#f0b429','#f75a5a'],borderRadius:3}]},options:{...bO,indexAxis:'y',scales:{x:{ticks:{color:tc,font:{size:10},callback:v=>v+'M'},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{display:false}}}}});
+dn('c_exp_pie',['Unclassified','Household','Others'],[2434,498,100],['#f75a5a','#4f8ef7','#2dd4a0']);
+new Chart(document.getElementById('c_exp_ops'),{type:'bar',data:{labels:['Cash Withdrawal','Cash Credit','Remittance','Electronic','Interest','Card Withdrawal'],datasets:[{data:[2324,2408,673,781,27,17],backgroundColor:['#f75a5a','#4f8ef7','#a78bfa','#2dd4a0','#f0b429','#f7924f'],borderRadius:3}]},options:{...bO,scales:{x:{ticks:{color:tc,font:{size:10}},grid:{display:false}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+'M'},grid:{color:gc}}}}});
+
+// LOANS
+dn('c_loan_donut',['Running OK','Finished','In Debt','Not Paid'],[403,203,45,31],['#4f8ef7','#2dd4a0','#f75a5a','#f0b429']);
+new Chart(document.getElementById('c_loan_year'),{type:'bar',data:{labels:['2016','2017','2018','2019','2020','2021'],datasets:[{label:'Loans',data:[20,101,90,117,196,158],backgroundColor:'#4f8ef7',borderRadius:4,yAxisID:'y'},{label:'Defaults',data:[4,14,12,16,26,4],type:'line',borderColor:'#f75a5a',backgroundColor:'transparent',borderWidth:2,borderDash:[4,3],pointRadius:4,pointBackgroundColor:'#f75a5a',yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y1:{position:'right',ticks:{color:'#f75a5a',font:{size:10}},grid:{display:false}}}}});
+new Chart(document.getElementById('c_loan_risk'),{type:'bar',data:{labels:['Watch','Low Risk','Closed','High Risk','Medium Risk'],datasets:[{label:'Count',data:[134,269,203,45,31],backgroundColor:'#4f8ef7',borderRadius:3,yAxisID:'y'},{label:'Amount (M)',data:[41.3,27.8,18.6,11.2,4.4],type:'line',borderColor:'#f0b429',backgroundColor:'transparent',borderWidth:2,pointRadius:3,pointBackgroundColor:'#f0b429',yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{display:false}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y1:{position:'right',ticks:{color:'#f0b429',font:{size:10},callback:v=>v+'M'},grid:{display:false}}}}});
+
+// SERVICE
+new Chart(document.getElementById('c_svc_bank'),{type:'bar',data:{labels:['Fio bank','Air Bank','Kameron bank','Hypotecni bank','Bank Creditas','Raiffeisen bank','Max bank','PPF Bank','Moneta','Czech Export','Trinity','UniCredit','J&T Bank'],datasets:[{data:[531,521,519,515,511,500,499,496,487,485,483,466,458],backgroundColor:'#2dd4a0',borderRadius:3}]},options:{...bO,indexAxis:'y',scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:9}},grid:{display:false}}}}});
+dn('c_svc_disp',['Owner 83.8%','User 16.2%'],[4500,869],['#2dd4a0','#4f8ef7']);
+
+// OPPORTUNITIES
+new Chart(document.getElementById('c_opp_gap'),{type:'bar',data:{labels:['Cards\nIssued','Cards\nPotential','Loans\nIssued','Loans\nPotential'],datasets:[{data:[892,4500,682,4500],backgroundColor:['#f0b429','rgba(240,180,41,0.2)','#4f8ef7','rgba(79,142,247,0.2)'],borderColor:['#f0b429','#f0b429','#4f8ef7','#4f8ef7'],borderWidth:1,borderRadius:4}]},options:{...bO,scales:{x:{ticks:{color:tc,font:{size:11}},grid:{display:false}},y:{ticks:{color:tc,font:{size:11}},grid:{color:gc}}}}});
+
+// NAVIGATION
+const titles={p0:'Executive Summary',p1:'Q1 — Client Demographics',p2:'Q2 — Bank Performance',p3:'Q3 — Account Types',p4:'Q4 — Card Analysis',p5:'Q5 — Major Expenses',p6:'Q6 — Loan Portfolio',p7:'Q7 — Customer Service',p8:'Q8 — New Opportunities'};
+function go(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('ttitle').textContent=titles[id];
+}
+</script>
+</body>
+</html>
